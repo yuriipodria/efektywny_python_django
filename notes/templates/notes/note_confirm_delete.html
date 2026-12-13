@@ -1,0 +1,6 @@
+<form method="post">
+  {% csrf_token %}
+  <p>Delete "{{ object }}"?</p>
+  <button type="submit">Yes, delete</button>
+  <a href="{% url 'note-list' %}">Cancel</a>
+</form>
