@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load mptt_tags %}
+{% block content %}
+<h1 class="h3">Topics</h1>
+<a class="btn btn-primary mb-3" href="{% url 'topic-add' %}">New topic</a>
+<ul>
+  {% recursetree topics %}
+    <li>
+      <a href="{% url 'topic-detail' node.slug %}">{{ node.title }}</a>
+      {% if not node.is_leaf_node %}<ul>{{ children }}</ul>{% endif %}
+    </li>
+  {% endrecursetree %}
+</ul>
+{% endblock %}

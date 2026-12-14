@@ -1,20 +1,44 @@
-<a href="{% url 'note-add' %}">Add note</a>
+{% extends "base.html" %}
 
-<ul>
-  {% for note in object_list %}
-    <li>
-      {{ note.title }}
-      <a href="{% url 'note-edit' note.pk %}">Edit</a>
-      <a href="{% url 'note-delete' note.pk %}">Delete</a>
-    </li>
-  {% endfor %}
-</ul>
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h3">Notes</h1>
+  <a class="btn btn-primary" href="{% url 'note-add' %}">Add note</a>
+</div>
 
-{% if user.is_authenticated %}
-  <form method="post" action="{% url 'logout' %}">
-    {% csrf_token %}
-    <button type="submit">Log out ({{ user.username }})</button>
-  </form>
-{% else %}
-  <a href="{% url 'login' %}">Log in</a> | <a href="{% url 'signup' %}">Sign up</a>
+{% for note in object_list %}
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="card-title">{{ note.title }}</h5>
+    <p class="card-text">{{ note.content|truncatewords:40 }}</p>
+    <small class="text-muted">
+      {{ note.created_by|default:"unknown author" }} · {{ note.created|date:"Y-m-d H:i" }}
+    </small>
+    <div class="mt-2">
+      {% if note.created_by == user %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'note-edit' note.pk %}">Edit</a>
+      {% endif %}
+      {% if user.is_superuser or note.created_by == user %}
+        <a class="btn btn-sm btn-outline-danger" href="{% url 'note-delete' note.pk %}">Delete</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% empty %}
+<p>No notes yet.</p>
+{% endfor %}
+
+{% if is_paginated %}
+<nav>
+  <ul class="pagination">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+    {% endif %}
+    <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
 {% endif %}
+{% endblock %}

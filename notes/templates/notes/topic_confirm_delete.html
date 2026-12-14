@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3">Delete topic?</h1>
+<p>"{{ object }}" and all its subtopics will be removed permanently.</p>
+<form method="post">{% csrf_token %}
+  <button class="btn btn-danger">Yes, delete</button>
+  <a class="btn btn-link" href="{% url 'topic-list' %}">Cancel</a>
+</form>
+{% endblock %}
